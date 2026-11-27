@@ -1,0 +1,826 @@
+{
+  "dataset": "creditrisk",
+  "source_file": "credit_risk_dataset.csv",
+  "sample_size": 32581,
+  "train_size": 26064,
+  "test_size": 6517,
+  "target_col": "loan_status",
+  "positive_class_label": "0 = No Default (Good Standing)",
+  "model_type": "HistGradientBoostingClassifier",
+  "monotonic_constraints": {
+    "loan_percent_income": 1,
+    "loan_int_rate": 1,
+    "loan_amnt": 1,
+    "person_income": -1,
+    "person_emp_length": -1,
+    "YEARS_EMPLOYED": -1,
+    "cb_person_cred_hist_length": -1
+  },
+  "runtime_seconds": 22226.2,
+  "cv_full": {
+    "roc_auc_mean": 0.9265,
+    "roc_auc_std": 0.0034,
+    "f1_macro_mean": 0.8435,
+    "f1_macro_std": 0.0062,
+    "balanced_accuracy_mean": 0.8511,
+    "balanced_accuracy_std": 0.0079,
+    "avg_features_selected": 14.6,
+    "fold_details": [
+      {
+        "roc_auc": 0.9312317290737208,
+        "f1_macro": 0.847874713182593,
+        "balanced_accuracy": 0.8570866163819704
+      },
+      {
+        "roc_auc": 0.9276459451598176,
+        "f1_macro": 0.8520306403206334,
+        "balanced_accuracy": 0.8614633312705042
+      },
+      {
+        "roc_auc": 0.9217799366996287,
+        "f1_macro": 0.8404940881367844,
+        "balanced_accuracy": 0.8446091974559016
+      },
+      {
+        "roc_auc": 0.9235892266057123,
+        "f1_macro": 0.8338396147813427,
+        "balanced_accuracy": 0.8400012938423884
+      },
+      {
+        "roc_auc": 0.9284089547889992,
+        "f1_macro": 0.843386250068741,
+        "balanced_accuracy": 0.8522603342128408
+      }
+    ],
+    "model_type": "HistGradientBoostingClassifier",
+    "monotonic_constraints_applied": true
+  },
+  "cv_minimised": {
+    "roc_auc_mean": 0.9254,
+    "roc_auc_std": 0.003,
+    "f1_macro_mean": 0.8386,
+    "f1_macro_std": 0.0044,
+    "balanced_accuracy_mean": 0.8477,
+    "balanced_accuracy_std": 0.0059,
+    "avg_features_selected": 13.2,
+    "fold_details": [
+      {
+        "roc_auc": 0.930161043083783,
+        "f1_macro": 0.8454030364524416,
+        "balanced_accuracy": 0.8538856709330116
+      },
+      {
+        "roc_auc": 0.9255030627402139,
+        "f1_macro": 0.8382224539112628,
+        "balanced_accuracy": 0.8526404212659556
+      },
+      {
+        "roc_auc": 0.9232112941188655,
+        "f1_macro": 0.8354200566867693,
+        "balanced_accuracy": 0.8410818891371764
+      },
+      {
+        "roc_auc": 0.9214384292753405,
+        "f1_macro": 0.8327939699340778,
+        "balanced_accuracy": 0.840215101297077
+      },
+      {
+        "roc_auc": 0.9269212382170279,
+        "f1_macro": 0.8410253429953776,
+        "balanced_accuracy": 0.8507162859964064
+      }
+    ],
+    "model_type": "HistGradientBoostingClassifier",
+    "monotonic_constraints_applied": true
+  },
+  "delta_roc_auc": -0.0011,
+  "delta_balanced_accuracy": -0.0034,
+  "data_minimisation": {
+    "gdpr_article": "5(1)(c) Data Minimisation",
+    "dropped_base_attributes": {
+      "person_age": [
+        "person_age"
+      ]
+    },
+    "retained_socioeconomic_proxies": {
+      "person_home_ownership": "Housing stability \u2014 standard credit risk indicator",
+      "loan_intent": "Loan purpose \u2014 standard underwriting context"
+    },
+    "dataset_specific_extra_drops": [
+      "person_age"
+    ]
+  },
+  "fairness": {
+    "full_model": {
+      "positive_class": 0,
+      "positive_label": "No Default (Approved)",
+      "group_attribute": "person_home_ownership",
+      "model_label": "Full (Calibrated HGB)",
+      "groups": {
+        "RENT": {
+          "n": 3248,
+          "n_true_good": 2236,
+          "n_true_bad": 1012,
+          "approval_rate": 0.7334,
+          "tpr": 0.9687,
+          "tpr_ci_95": [
+            0.9606,
+            0.9751
+          ],
+          "fpr": 0.2134,
+          "fpr_ci_95": [
+            0.1893,
+            0.2397
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 2166,
+            "true_good_predicted_rejected": 70,
+            "true_bad_predicted_approved": 216,
+            "true_bad_predicted_rejected": 796
+          }
+        },
+        "MORTGAGE": {
+          "n": 2757,
+          "n_true_good": 2391,
+          "n_true_bad": 366,
+          "approval_rate": 0.9166,
+          "tpr": 0.964,
+          "tpr_ci_95": [
+            0.9558,
+            0.9708
+          ],
+          "fpr": 0.6066,
+          "fpr_ci_95": [
+            0.5557,
+            0.6553
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 2305,
+            "true_good_predicted_rejected": 86,
+            "true_bad_predicted_approved": 222,
+            "true_bad_predicted_rejected": 144
+          }
+        },
+        "OWN": {
+          "n": 494,
+          "n_true_good": 454,
+          "n_true_bad": 40,
+          "approval_rate": 0.9271,
+          "tpr": 0.9978,
+          "tpr_ci_95": [
+            0.9876,
+            0.9996
+          ],
+          "fpr": 0.125,
+          "fpr_ci_95": [
+            0.0546,
+            0.2611
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 453,
+            "true_good_predicted_rejected": 1,
+            "true_bad_predicted_approved": 5,
+            "true_bad_predicted_rejected": 35
+          }
+        }
+      },
+      "eod": 0.0338,
+      "dpd": 0.1938,
+      "fair": true
+    },
+    "minimised_model": {
+      "positive_class": 0,
+      "positive_label": "No Default (Approved)",
+      "group_attribute": "person_home_ownership",
+      "model_label": "Minimised (Calibrated HGB)",
+      "groups": {
+        "RENT": {
+          "n": 3248,
+          "n_true_good": 2236,
+          "n_true_bad": 1012,
+          "approval_rate": 0.7352,
+          "tpr": 0.9696,
+          "tpr_ci_95": [
+            0.9616,
+            0.9759
+          ],
+          "fpr": 0.2174,
+          "fpr_ci_95": [
+            0.1931,
+            0.2438
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 2168,
+            "true_good_predicted_rejected": 68,
+            "true_bad_predicted_approved": 220,
+            "true_bad_predicted_rejected": 792
+          }
+        },
+        "MORTGAGE": {
+          "n": 2757,
+          "n_true_good": 2391,
+          "n_true_bad": 366,
+          "approval_rate": 0.9184,
+          "tpr": 0.964,
+          "tpr_ci_95": [
+            0.9558,
+            0.9708
+          ],
+          "fpr": 0.6202,
+          "fpr_ci_95": [
+            0.5695,
+            0.6684
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 2305,
+            "true_good_predicted_rejected": 86,
+            "true_bad_predicted_approved": 227,
+            "true_bad_predicted_rejected": 139
+          }
+        },
+        "OWN": {
+          "n": 494,
+          "n_true_good": 454,
+          "n_true_bad": 40,
+          "approval_rate": 0.9291,
+          "tpr": 1.0,
+          "tpr_ci_95": [
+            0.9916,
+            1.0
+          ],
+          "fpr": 0.125,
+          "fpr_ci_95": [
+            0.0546,
+            0.2611
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 454,
+            "true_good_predicted_rejected": 0,
+            "true_bad_predicted_approved": 5,
+            "true_bad_predicted_rejected": 35
+          }
+        }
+      },
+      "eod": 0.036,
+      "dpd": 0.1939,
+      "fair": true
+    },
+    "loan_intent": {
+      "positive_class": 0,
+      "positive_label": "No Default (Approved)",
+      "group_attribute": "loan_intent",
+      "model_label": "Full (Calibrated HGB)",
+      "groups": {},
+      "eod": null,
+      "dpd": null,
+      "fair": false
+    }
+  },
+  "stability": {
+    "n_resamples": 5,
+    "resample_fraction": 0.8,
+    "std_threshold": 0.1,
+    "applicant_test_indices": [
+      592,
+      1040,
+      1200,
+      1382,
+      1424,
+      1679,
+      5399,
+      5494,
+      5599,
+      5856
+    ],
+    "results": [
+      {
+        "applicant_index": 592,
+        "true_label": 0,
+        "probabilities": [
+          0.3364,
+          0.3983,
+          0.5102,
+          0.3274,
+          0.4492
+        ],
+        "mean_prob_default": 0.4043,
+        "std_prob": 0.069,
+        "min_prob": 0.3274,
+        "max_prob": 0.5102,
+        "stability_score": 0.931,
+        "unstable": false,
+        "decision_flipped": true
+      },
+      {
+        "applicant_index": 1040,
+        "true_label": 0,
+        "probabilities": [
+          0.2943,
+          0.2473,
+          0.2371,
+          0.3145,
+          0.3487
+        ],
+        "mean_prob_default": 0.2884,
+        "std_prob": 0.0416,
+        "min_prob": 0.2371,
+        "max_prob": 0.3487,
+        "stability_score": 0.9584,
+        "unstable": false,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 1200,
+        "true_label": 0,
+        "probabilities": [
+          0.1358,
+          0.1909,
+          0.1506,
+          0.2434,
+          0.2428
+        ],
+        "mean_prob_default": 0.1927,
+        "std_prob": 0.0449,
+        "min_prob": 0.1358,
+        "max_prob": 0.2434,
+        "stability_score": 0.9551,
+        "unstable": false,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 1382,
+        "true_label": 0,
+        "probabilities": [
+          0.2566,
+          0.1509,
+          0.1501,
+          0.1258,
+          0.2173
+        ],
+        "mean_prob_default": 0.1801,
+        "std_prob": 0.0489,
+        "min_prob": 0.1258,
+        "max_prob": 0.2566,
+        "stability_score": 0.9511,
+        "unstable": false,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 1424,
+        "true_label": 0,
+        "probabilities": [
+          0.3372,
+          0.6895,
+          0.7861,
+          0.6672,
+          0.7858
+        ],
+        "mean_prob_default": 0.6531,
+        "std_prob": 0.1653,
+        "min_prob": 0.3372,
+        "max_prob": 0.7861,
+        "stability_score": 0.8347,
+        "unstable": true,
+        "decision_flipped": true
+      },
+      {
+        "applicant_index": 1679,
+        "true_label": 1,
+        "probabilities": [
+          0.9891,
+          0.9842,
+          0.9924,
+          0.9925,
+          0.9828
+        ],
+        "mean_prob_default": 0.9882,
+        "std_prob": 0.0041,
+        "min_prob": 0.9828,
+        "max_prob": 0.9925,
+        "stability_score": 0.9959,
+        "unstable": false,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 5399,
+        "true_label": 0,
+        "probabilities": [
+          0.116,
+          0.2515,
+          0.4722,
+          0.2072,
+          0.1262
+        ],
+        "mean_prob_default": 0.2346,
+        "std_prob": 0.1291,
+        "min_prob": 0.116,
+        "max_prob": 0.4722,
+        "stability_score": 0.8709,
+        "unstable": true,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 5494,
+        "true_label": 0,
+        "probabilities": [
+          0.126,
+          0.1461,
+          0.1084,
+          0.1211,
+          0.1647
+        ],
+        "mean_prob_default": 0.1333,
+        "std_prob": 0.0198,
+        "min_prob": 0.1084,
+        "max_prob": 0.1647,
+        "stability_score": 0.9802,
+        "unstable": false,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 5599,
+        "true_label": 0,
+        "probabilities": [
+          0.4127,
+          0.6761,
+          0.56,
+          0.4441,
+          0.4811
+        ],
+        "mean_prob_default": 0.5148,
+        "std_prob": 0.0944,
+        "min_prob": 0.4127,
+        "max_prob": 0.6761,
+        "stability_score": 0.9056,
+        "unstable": false,
+        "decision_flipped": true
+      },
+      {
+        "applicant_index": 5856,
+        "true_label": 0,
+        "probabilities": [
+          0.0878,
+          0.1001,
+          0.0926,
+          0.0866,
+          0.0417
+        ],
+        "mean_prob_default": 0.0818,
+        "std_prob": 0.0206,
+        "min_prob": 0.0417,
+        "max_prob": 0.1001,
+        "stability_score": 0.9794,
+        "unstable": false,
+        "decision_flipped": false
+      }
+    ],
+    "summary": {
+      "n_flipped": 3,
+      "n_unstable": 2
+    }
+  },
+  "shap_top10_global": [
+    {
+      "feature": "INCOME_TO_LOAN",
+      "mean_abs_shap": 0.795982
+    },
+    {
+      "feature": "person_income",
+      "mean_abs_shap": 0.747356
+    },
+    {
+      "feature": "person_home_ownership_OWN",
+      "mean_abs_shap": 0.612751
+    },
+    {
+      "feature": "loan_intent_VENTURE",
+      "mean_abs_shap": 0.566505
+    },
+    {
+      "feature": "loan_int_rate",
+      "mean_abs_shap": 0.444809
+    },
+    {
+      "feature": "loan_grade_A",
+      "mean_abs_shap": 0.379184
+    },
+    {
+      "feature": "person_home_ownership_RENT",
+      "mean_abs_shap": 0.338453
+    },
+    {
+      "feature": "loan_amnt",
+      "mean_abs_shap": 0.332631
+    },
+    {
+      "feature": "loan_grade_B",
+      "mean_abs_shap": 0.295213
+    },
+    {
+      "feature": "loan_grade_D",
+      "mean_abs_shap": 0.161268
+    }
+  ],
+  "local_shap_stability_applicants": [
+    {
+      "applicant_index": 592,
+      "top_shap_drivers": [
+        {
+          "feature": "person_income",
+          "shap_value": 0.97114,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "INCOME_TO_LOAN",
+          "shap_value": -0.714708,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_grade_B",
+          "shap_value": -0.496198,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_amnt",
+          "shap_value": -0.44227,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_intent_VENTURE",
+          "shap_value": 0.407166,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 1040,
+      "top_shap_drivers": [
+        {
+          "feature": "person_income",
+          "shap_value": 1.2658,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "INCOME_TO_LOAN",
+          "shap_value": -0.637098,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_int_rate",
+          "shap_value": -0.625786,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_grade_A",
+          "shap_value": -0.556387,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_amnt",
+          "shap_value": -0.519649,
+          "direction": "decreases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 1200,
+      "top_shap_drivers": [
+        {
+          "feature": "person_income",
+          "shap_value": -0.888055,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "INCOME_TO_LOAN",
+          "shap_value": -0.705873,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_amnt",
+          "shap_value": 0.508221,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "loan_grade_C",
+          "shap_value": -0.406733,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "person_home_ownership_OWN",
+          "shap_value": 0.328489,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 1382,
+      "top_shap_drivers": [
+        {
+          "feature": "INCOME_TO_LOAN",
+          "shap_value": -0.765661,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_int_rate",
+          "shap_value": -0.582393,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_grade_A",
+          "shap_value": -0.493147,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_intent_VENTURE",
+          "shap_value": 0.440649,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "person_home_ownership_OWN",
+          "shap_value": 0.338334,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 1424,
+      "top_shap_drivers": [
+        {
+          "feature": "loan_int_rate",
+          "shap_value": 1.843574,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "person_income",
+          "shap_value": -1.011457,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_amnt",
+          "shap_value": 0.60253,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "loan_grade_A",
+          "shap_value": 0.455576,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "person_home_ownership_RENT",
+          "shap_value": -0.388094,
+          "direction": "decreases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 1679,
+      "top_shap_drivers": [
+        {
+          "feature": "INCOME_TO_LOAN",
+          "shap_value": 4.97864,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "person_home_ownership_RENT",
+          "shap_value": 1.269295,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "person_home_ownership_OWN",
+          "shap_value": 0.378105,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "loan_int_rate",
+          "shap_value": -0.37388,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_amnt",
+          "shap_value": 0.36935,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 5399,
+      "top_shap_drivers": [
+        {
+          "feature": "loan_intent_VENTURE",
+          "shap_value": -1.791823,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "person_income",
+          "shap_value": -1.652778,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_int_rate",
+          "shap_value": 1.318794,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "loan_grade_A",
+          "shap_value": 0.642536,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "loan_grade_B",
+          "shap_value": 0.634917,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 5494,
+      "top_shap_drivers": [
+        {
+          "feature": "person_income",
+          "shap_value": -1.080653,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_intent_VENTURE",
+          "shap_value": 0.492641,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "loan_grade_B",
+          "shap_value": -0.434485,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "person_home_ownership_OWN",
+          "shap_value": 0.346171,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "loan_grade_A",
+          "shap_value": 0.294284,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 5599,
+      "top_shap_drivers": [
+        {
+          "feature": "person_income",
+          "shap_value": 0.922068,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "loan_int_rate",
+          "shap_value": 0.861569,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "INCOME_TO_LOAN",
+          "shap_value": -0.702664,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_amnt",
+          "shap_value": -0.502354,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_grade_C",
+          "shap_value": -0.498143,
+          "direction": "decreases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 5856,
+      "top_shap_drivers": [
+        {
+          "feature": "loan_grade_A",
+          "shap_value": -0.544346,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "INCOME_TO_LOAN",
+          "shap_value": -0.485676,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_int_rate",
+          "shap_value": -0.464873,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "loan_intent_VENTURE",
+          "shap_value": 0.444225,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "person_income",
+          "shap_value": -0.438063,
+          "direction": "decreases_default"
+        }
+      ]
+    }
+  ]
+}

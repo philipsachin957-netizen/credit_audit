@@ -1,0 +1,803 @@
+{
+  "dataset": "creditcard",
+  "source_files": [
+    "application_record.csv",
+    "credit_record.csv"
+  ],
+  "sample_size": 30000,
+  "train_size": 24000,
+  "test_size": 6000,
+  "target_col": "DEFAULT",
+  "target_engineering": {
+    "rule": "DEFAULT=1 if any STATUS in {1,2,3,4,5} (>=30 days past due)",
+    "default_statuses": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "good_statuses": [
+      "C (paid off)",
+      "X (no loan)",
+      "0 (1-29 days)"
+    ]
+  },
+  "positive_class_label": "1 = Default (bad credit history)",
+  "model_type": "HistGradientBoostingClassifier",
+  "monotonic_constraints": {
+    "INCOME_PER_YEAR_EMPLOYED": -1,
+    "AMT_INCOME_TOTAL": -1,
+    "HAS_ASSETS": -1,
+    "YEARS_EMPLOYED": -1
+  },
+  "runtime_seconds": 81.9,
+  "cv_full": {
+    "roc_auc_mean": 0.6298,
+    "roc_auc_std": 0.0252,
+    "f1_macro_mean": 0.5291,
+    "f1_macro_std": 0.0154,
+    "balanced_accuracy_mean": 0.5967,
+    "balanced_accuracy_std": 0.0202,
+    "avg_features_selected": 26.4,
+    "fold_details": [
+      {
+        "roc_auc": 0.6423708873588198,
+        "f1_macro": 0.5312039312039312,
+        "balanced_accuracy": 0.612886711036349
+      },
+      {
+        "roc_auc": 0.5843652244778552,
+        "f1_macro": 0.507097180289139,
+        "balanced_accuracy": 0.5611486662974998
+      },
+      {
+        "roc_auc": 0.6211277700577781,
+        "f1_macro": 0.5198197454184514,
+        "balanced_accuracy": 0.5881089947863882
+      },
+      {
+        "roc_auc": 0.651466811547262,
+        "f1_macro": 0.5531746728725739,
+        "balanced_accuracy": 0.6156763590391909
+      },
+      {
+        "roc_auc": 0.6497476779053609,
+        "f1_macro": 0.5343238095238095,
+        "balanced_accuracy": 0.6056357158529322
+      }
+    ],
+    "model_type": "HistGradientBoostingClassifier",
+    "monotonic_constraints_applied": true
+  },
+  "cv_minimised": {
+    "roc_auc_mean": 0.6062,
+    "roc_auc_std": 0.0104,
+    "f1_macro_mean": 0.4993,
+    "f1_macro_std": 0.0177,
+    "balanced_accuracy_mean": 0.5757,
+    "balanced_accuracy_std": 0.0099,
+    "avg_features_selected": 22.6,
+    "fold_details": [
+      {
+        "roc_auc": 0.606826801517067,
+        "f1_macro": 0.5018240681483491,
+        "balanced_accuracy": 0.5779502878457021
+      },
+      {
+        "roc_auc": 0.6107260398491291,
+        "f1_macro": 0.5033197051248179,
+        "balanced_accuracy": 0.5751209369873891
+      },
+      {
+        "roc_auc": 0.5894772805633626,
+        "f1_macro": 0.4650873845055533,
+        "balanced_accuracy": 0.5614067348580623
+      },
+      {
+        "roc_auc": 0.6027020927584081,
+        "f1_macro": 0.5126626980123096,
+        "balanced_accuracy": 0.5721808360585513
+      },
+      {
+        "roc_auc": 0.6212493861729582,
+        "f1_macro": 0.5135011064021303,
+        "balanced_accuracy": 0.5919956953746173
+      }
+    ],
+    "model_type": "HistGradientBoostingClassifier",
+    "monotonic_constraints_applied": true
+  },
+  "delta_roc_auc": -0.0236,
+  "delta_balanced_accuracy": -0.021,
+  "data_minimisation": {
+    "gdpr_article": "5(1)(c) Data Minimisation",
+    "dropped_base_attributes": {
+      "CODE_GENDER": [
+        "CODE_GENDER"
+      ],
+      "NAME_FAMILY_STATUS": [
+        "NAME_FAMILY_STATUS"
+      ],
+      "CNT_CHILDREN": [
+        "CNT_CHILDREN"
+      ],
+      "CNT_FAM_MEMBERS": [
+        "CNT_FAM_MEMBERS"
+      ],
+      "DAYS_BIRTH": [
+        "DAYS_BIRTH"
+      ],
+      "AGE_YEARS": [
+        "AGE_YEARS"
+      ]
+    },
+    "retained_socioeconomic_proxies": {
+      "NAME_INCOME_TYPE": "Employment category \u2014 legitimate financial underwriting factor",
+      "NAME_HOUSING_TYPE": "Housing stability \u2014 standard credit risk indicator",
+      "NAME_EDUCATION_TYPE": "Educational attainment \u2014 correlates with income stability"
+    },
+    "dataset_specific_extra_drops": []
+  },
+  "fairness": {
+    "full_model": {
+      "positive_class": 0,
+      "positive_label": "No Default (Approved)",
+      "model_label": "Full (Calibrated HGB)",
+      "groups": {
+        "Male": {
+          "gender_code": "M",
+          "n": 2001,
+          "n_true_good": 1752,
+          "n_true_bad": 249,
+          "approval_rate": 0.9985,
+          "tpr": 1.0,
+          "tpr_ci_95": [
+            0.9978,
+            1.0
+          ],
+          "fpr": 0.988,
+          "fpr_ci_95": [
+            0.9652,
+            0.9959
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 1752,
+            "true_good_predicted_rejected": 0,
+            "true_bad_predicted_approved": 246,
+            "true_bad_predicted_rejected": 3
+          }
+        },
+        "Female": {
+          "gender_code": "F",
+          "n": 3999,
+          "n_true_good": 3542,
+          "n_true_bad": 457,
+          "approval_rate": 0.999,
+          "tpr": 0.9994,
+          "tpr_ci_95": [
+            0.9979,
+            0.9998
+          ],
+          "fpr": 0.9956,
+          "fpr_ci_95": [
+            0.9842,
+            0.9988
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 3540,
+            "true_good_predicted_rejected": 2,
+            "true_bad_predicted_approved": 455,
+            "true_bad_predicted_rejected": 2
+          }
+        }
+      },
+      "eod": 0.0006,
+      "dpd": 0.0005,
+      "fair": true
+    },
+    "minimised_model": {
+      "positive_class": 0,
+      "positive_label": "No Default (Approved)",
+      "model_label": "Minimised (Calibrated HGB)",
+      "groups": {
+        "Male": {
+          "gender_code": "M",
+          "n": 2001,
+          "n_true_good": 1752,
+          "n_true_bad": 249,
+          "approval_rate": 1.0,
+          "tpr": 1.0,
+          "tpr_ci_95": [
+            0.9978,
+            1.0
+          ],
+          "fpr": 1.0,
+          "fpr_ci_95": [
+            0.9848,
+            1.0
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 1752,
+            "true_good_predicted_rejected": 0,
+            "true_bad_predicted_approved": 249,
+            "true_bad_predicted_rejected": 0
+          }
+        },
+        "Female": {
+          "gender_code": "F",
+          "n": 3999,
+          "n_true_good": 3542,
+          "n_true_bad": 457,
+          "approval_rate": 1.0,
+          "tpr": 1.0,
+          "tpr_ci_95": [
+            0.9989,
+            1.0
+          ],
+          "fpr": 1.0,
+          "fpr_ci_95": [
+            0.9917,
+            1.0
+          ],
+          "confusion_matrix": {
+            "true_good_predicted_approved": 3542,
+            "true_good_predicted_rejected": 0,
+            "true_bad_predicted_approved": 457,
+            "true_bad_predicted_rejected": 0
+          }
+        }
+      },
+      "eod": 0.0,
+      "dpd": 0.0,
+      "fair": true
+    }
+  },
+  "stability": {
+    "n_resamples": 5,
+    "resample_fraction": 0.8,
+    "std_threshold": 0.1,
+    "applicant_test_indices": [
+      427,
+      582,
+      2466,
+      3010,
+      3165,
+      3864,
+      4421,
+      4652,
+      4727,
+      4976
+    ],
+    "results": [
+      {
+        "applicant_index": 427,
+        "true_label": 0,
+        "probabilities": [
+          0.179,
+          0.3054,
+          0.1216,
+          0.0747,
+          0.2796
+        ],
+        "mean_prob_default": 0.1921,
+        "std_prob": 0.0888,
+        "min_prob": 0.0747,
+        "max_prob": 0.3054,
+        "stability_score": 0.9112,
+        "unstable": false,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 582,
+        "true_label": 0,
+        "probabilities": [
+          0.2961,
+          0.5895,
+          0.36,
+          0.4849,
+          0.6281
+        ],
+        "mean_prob_default": 0.4717,
+        "std_prob": 0.1279,
+        "min_prob": 0.2961,
+        "max_prob": 0.6281,
+        "stability_score": 0.8721,
+        "unstable": true,
+        "decision_flipped": true
+      },
+      {
+        "applicant_index": 2466,
+        "true_label": 0,
+        "probabilities": [
+          0.4087,
+          0.3634,
+          0.5272,
+          0.4588,
+          0.4482
+        ],
+        "mean_prob_default": 0.4413,
+        "std_prob": 0.0545,
+        "min_prob": 0.3634,
+        "max_prob": 0.5272,
+        "stability_score": 0.9455,
+        "unstable": false,
+        "decision_flipped": true
+      },
+      {
+        "applicant_index": 3010,
+        "true_label": 0,
+        "probabilities": [
+          0.3601,
+          0.2044,
+          0.2081,
+          0.3511,
+          0.162
+        ],
+        "mean_prob_default": 0.2572,
+        "std_prob": 0.0821,
+        "min_prob": 0.162,
+        "max_prob": 0.3601,
+        "stability_score": 0.9179,
+        "unstable": false,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 3165,
+        "true_label": 1,
+        "probabilities": [
+          0.4823,
+          0.4506,
+          0.5373,
+          0.4566,
+          0.5735
+        ],
+        "mean_prob_default": 0.5001,
+        "std_prob": 0.0478,
+        "min_prob": 0.4506,
+        "max_prob": 0.5735,
+        "stability_score": 0.9522,
+        "unstable": false,
+        "decision_flipped": true
+      },
+      {
+        "applicant_index": 3864,
+        "true_label": 0,
+        "probabilities": [
+          0.4731,
+          0.3545,
+          0.6076,
+          0.4917,
+          0.5545
+        ],
+        "mean_prob_default": 0.4963,
+        "std_prob": 0.0854,
+        "min_prob": 0.3545,
+        "max_prob": 0.6076,
+        "stability_score": 0.9146,
+        "unstable": false,
+        "decision_flipped": true
+      },
+      {
+        "applicant_index": 4421,
+        "true_label": 0,
+        "probabilities": [
+          0.2445,
+          0.4883,
+          0.5615,
+          0.5345,
+          0.4023
+        ],
+        "mean_prob_default": 0.4462,
+        "std_prob": 0.1144,
+        "min_prob": 0.2445,
+        "max_prob": 0.5615,
+        "stability_score": 0.8856,
+        "unstable": true,
+        "decision_flipped": true
+      },
+      {
+        "applicant_index": 4652,
+        "true_label": 0,
+        "probabilities": [
+          0.2253,
+          0.2837,
+          0.1434,
+          0.3339,
+          0.3081
+        ],
+        "mean_prob_default": 0.2589,
+        "std_prob": 0.068,
+        "min_prob": 0.1434,
+        "max_prob": 0.3339,
+        "stability_score": 0.932,
+        "unstable": false,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 4727,
+        "true_label": 0,
+        "probabilities": [
+          0.2842,
+          0.2131,
+          0.1441,
+          0.4594,
+          0.144
+        ],
+        "mean_prob_default": 0.2489,
+        "std_prob": 0.1173,
+        "min_prob": 0.144,
+        "max_prob": 0.4594,
+        "stability_score": 0.8827,
+        "unstable": true,
+        "decision_flipped": false
+      },
+      {
+        "applicant_index": 4976,
+        "true_label": 0,
+        "probabilities": [
+          0.325,
+          0.2698,
+          0.3231,
+          0.4924,
+          0.2307
+        ],
+        "mean_prob_default": 0.3282,
+        "std_prob": 0.0894,
+        "min_prob": 0.2307,
+        "max_prob": 0.4924,
+        "stability_score": 0.9106,
+        "unstable": false,
+        "decision_flipped": false
+      }
+    ],
+    "summary": {
+      "n_flipped": 5,
+      "n_unstable": 3
+    }
+  },
+  "shap_top10_global": [
+    {
+      "feature": "DAYS_BIRTH",
+      "mean_abs_shap": 0.240117
+    },
+    {
+      "feature": "AGE_YEARS",
+      "mean_abs_shap": 0.186608
+    },
+    {
+      "feature": "YEARS_EMPLOYED",
+      "mean_abs_shap": 0.103412
+    },
+    {
+      "feature": "DAYS_EMPLOYED",
+      "mean_abs_shap": 0.094836
+    },
+    {
+      "feature": "INCOME_PER_YEAR_EMPLOYED",
+      "mean_abs_shap": 0.07901
+    },
+    {
+      "feature": "CODE_GENDER_F",
+      "mean_abs_shap": 0.06557
+    },
+    {
+      "feature": "NAME_INCOME_TYPE_Working",
+      "mean_abs_shap": 0.051922
+    },
+    {
+      "feature": "FLAG_OWN_REALTY_N",
+      "mean_abs_shap": 0.049048
+    },
+    {
+      "feature": "FLAG_OWN_CAR_N",
+      "mean_abs_shap": 0.045509
+    },
+    {
+      "feature": "OCCUPATION_TYPE_Sales staff",
+      "mean_abs_shap": 0.044065
+    }
+  ],
+  "local_shap_stability_applicants": [
+    {
+      "applicant_index": 427,
+      "top_shap_drivers": [
+        {
+          "feature": "YEARS_EMPLOYED",
+          "shap_value": -0.276895,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "FLAG_OWN_REALTY_N",
+          "shap_value": 0.101735,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "DAYS_EMPLOYED",
+          "shap_value": 0.086984,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "INCOME_PER_YEAR_EMPLOYED",
+          "shap_value": 0.085003,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "CODE_GENDER_F",
+          "shap_value": -0.075951,
+          "direction": "decreases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 582,
+      "top_shap_drivers": [
+        {
+          "feature": "DAYS_BIRTH",
+          "shap_value": 0.547594,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "AGE_YEARS",
+          "shap_value": -0.395757,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "CNT_FAM_MEMBERS",
+          "shap_value": 0.176302,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "YEARS_EMPLOYED",
+          "shap_value": -0.119615,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "NAME_INCOME_TYPE_Working",
+          "shap_value": 0.077969,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 2466,
+      "top_shap_drivers": [
+        {
+          "feature": "INCOME_PER_YEAR_EMPLOYED",
+          "shap_value": -0.125296,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "YEARS_EMPLOYED",
+          "shap_value": 0.101147,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "AGE_YEARS",
+          "shap_value": 0.083099,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "DAYS_BIRTH",
+          "shap_value": -0.081562,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "FLAG_OWN_CAR_N",
+          "shap_value": 0.052151,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 3010,
+      "top_shap_drivers": [
+        {
+          "feature": "DAYS_BIRTH",
+          "shap_value": -0.496864,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "INCOME_PER_YEAR_EMPLOYED",
+          "shap_value": -0.180616,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "AGE_YEARS",
+          "shap_value": 0.172434,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "CNT_FAM_MEMBERS",
+          "shap_value": 0.094024,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "FLAG_PHONE",
+          "shap_value": 0.091637,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 3165,
+      "top_shap_drivers": [
+        {
+          "feature": "DAYS_BIRTH",
+          "shap_value": -0.152409,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "INCOME_PER_YEAR_EMPLOYED",
+          "shap_value": -0.1279,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "YEARS_EMPLOYED",
+          "shap_value": 0.101142,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "AGE_YEARS",
+          "shap_value": 0.088574,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "NAME_INCOME_TYPE_Working",
+          "shap_value": 0.064447,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 3864,
+      "top_shap_drivers": [
+        {
+          "feature": "AGE_YEARS",
+          "shap_value": 0.163856,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "DAYS_BIRTH",
+          "shap_value": -0.113468,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "YEARS_EMPLOYED",
+          "shap_value": 0.109333,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "INCOME_PER_YEAR_EMPLOYED",
+          "shap_value": -0.094501,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "AMT_INCOME_TOTAL",
+          "shap_value": 0.060642,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 4421,
+      "top_shap_drivers": [
+        {
+          "feature": "INCOME_PER_YEAR_EMPLOYED",
+          "shap_value": -0.111728,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "FLAG_OWN_CAR_N",
+          "shap_value": -0.105988,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "YEARS_EMPLOYED",
+          "shap_value": 0.105061,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "DAYS_BIRTH",
+          "shap_value": -0.083023,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "AGE_YEARS",
+          "shap_value": 0.075635,
+          "direction": "increases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 4652,
+      "top_shap_drivers": [
+        {
+          "feature": "AGE_YEARS",
+          "shap_value": -0.442396,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "DAYS_BIRTH",
+          "shap_value": 0.432108,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "OCCUPATION_TYPE_Unknown",
+          "shap_value": -0.179749,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "FLAG_OWN_CAR_N",
+          "shap_value": -0.138561,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "FLAG_OWN_REALTY_N",
+          "shap_value": -0.08568,
+          "direction": "decreases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 4727,
+      "top_shap_drivers": [
+        {
+          "feature": "DAYS_BIRTH",
+          "shap_value": -0.538551,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "AGE_YEARS",
+          "shap_value": 0.201251,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "INCOME_PER_YEAR_EMPLOYED",
+          "shap_value": -0.160436,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "YEARS_EMPLOYED",
+          "shap_value": 0.107876,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "OCCUPATION_TYPE_Unknown",
+          "shap_value": -0.099537,
+          "direction": "decreases_default"
+        }
+      ]
+    },
+    {
+      "applicant_index": 4976,
+      "top_shap_drivers": [
+        {
+          "feature": "FLAG_OWN_CAR_N",
+          "shap_value": -0.120061,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "INCOME_PER_YEAR_EMPLOYED",
+          "shap_value": -0.118687,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "OCCUPATION_TYPE_Unknown",
+          "shap_value": -0.112198,
+          "direction": "decreases_default"
+        },
+        {
+          "feature": "YEARS_EMPLOYED",
+          "shap_value": 0.112088,
+          "direction": "increases_default"
+        },
+        {
+          "feature": "CODE_GENDER_F",
+          "shap_value": 0.108262,
+          "direction": "increases_default"
+        }
+      ]
+    }
+  ]
+}

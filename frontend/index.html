@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CreditAudit // Ethical AI &amp; Risk Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ───────────────────── HEADER ───────────────────── -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18" />
+          <path d="M3 10h18" />
+          <path d="M5 6l7-3 7 3" />
+          <path d="M4 10v11" />
+          <path d="M20 10v11" />
+          <path d="M8 14v3" />
+          <path d="M12 14v3" />
+          <path d="M16 14v3" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">CreditAudit <span class="brand-tag">GLASS-BOX</span></div>
+        <div class="brand-sub">GDPR Art. 5(1)(c) · Equal Opportunity · Monotonic HGB</div>
+      </div>
+    </div>
+    <div class="dataset-switcher">
+      <span class="switcher-label">Dataset</span>
+      <div class="btn-group">
+        <button class="btn-ds active" data-ds="homecredit" onclick="switchDataset('homecredit')">Home Credit</button>
+        <button class="btn-ds" data-ds="creditcard" onclick="switchDataset('creditcard')">Credit Card</button>
+        <button class="btn-ds" data-ds="creditrisk" onclick="switchDataset('creditrisk')">Credit Risk</button>
+      </div>
+      <span id="api-status" class="api-badge api-loading">Connecting…</span>
+    </div>
+  </div>
+</header>
+
+<!-- ───────────────────── TAB NAV ───────────────────── -->
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" data-tab="simulator" onclick="switchTab('simulator')">
+      <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+      </svg>
+      <span>Live Credit Simulator</span>
+    </button>
+    <button class="tab-btn" data-tab="minimisation" onclick="switchTab('minimisation')">
+      <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+      <span>GDPR Data Minimisation</span>
+    </button>
+    <button class="tab-btn" data-tab="fairness" onclick="switchTab('fairness')">
+      <svg class="nav-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v18" />
+        <path d="M5 7h14" />
+        <path d="M3 14l2-7 2 7a2.5 2.5 0 0 1-4 0z" />
+        <path d="M17 14l2-7 2 7a2.5 2.5 0 0 1-4 0z" />
+      </svg>
+      <span>Fairness &amp; Equal Opportunity</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB 1 — LIVE CREDIT SIMULATOR
+════════════════════════════════════════════════════ -->
+<div id="tab-simulator" class="tab-content active">
+  <div class="sim-layout">
+
+    <!-- Form Panel -->
+    <aside class="sim-form-panel">
+      <div class="panel-header">
+        <div class="panel-title">Applicant Profile</div>
+        <div class="panel-sub" id="form-dataset-label">Home Credit Default Risk</div>
+      </div>
+
+      <!-- Quick Preset Buttons -->
+      <div class="preset-section">
+        <div class="preset-title">Quick Test Presets</div>
+        <div class="preset-buttons">
+          <button type="button" class="btn-preset btn-preset-strong" onclick="applyPreset('strong')" title="Low Risk / High Score / >80% Approval">
+            Strong (&gt;80%)
+          </button>
+          <button type="button" class="btn-preset btn-preset-borderline" onclick="applyPreset('borderline')" title="Borderline Case / ~50% Risk">
+            Borderline
+          </button>
+          <button type="button" class="btn-preset btn-preset-risk" onclick="applyPreset('risk')" title="High Risk / Heavy Debt / >80% Rejection">
+            High-Risk
+          </button>
+        </div>
+      </div>
+
+      <form id="applicant-form" onsubmit="return false;">
+        <div id="form-fields"></div>
+
+        <!-- Mobile Number Input for SMS Notification -->
+        <div class="field-divider"></div>
+        <div class="field-section-label">Applicant Alert Channel</div>
+        <div class="field-group">
+          <label class="field-label" for="sms-phone">Applicant Mobile Number (10-digit)</label>
+          <input type="tel" id="sms-phone" class="field-input mono-input" placeholder="e.g. 9876543210" maxlength="14" oninput="updateSmsPreview()" />
+        </div>
+
+        <button class="btn-predict" onclick="runPrediction()">
+          <span id="predict-btn-text">Run Prediction</span>
+        </button>
+      </form>
+
+      <!-- Compact SMS Alert Box -->
+      <div class="sms-alert-box" id="sms-alert-box">
+        <div class="sms-box-header">
+          <span class="sms-box-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+            Quick SMS Alert (GDPR Minimised)
+          </span>
+          <span id="sms-char-count" class="sms-char-count">0 / 160 chars (1 SMS)</span>
+        </div>
+        <div id="sms-preview" class="sms-preview-text">Run a simulation to preview the 1-part ASCII SMS alert.</div>
+        <button type="button" id="btn-send-sms" class="btn-sms" onclick="sendDecisionSms()" disabled>
+          Send Decision SMS
+        </button>
+        <div id="sms-status" class="sms-status hidden"></div>
+      </div>
+    </aside>
+
+    <!-- Results Panel -->
+    <main class="sim-results-panel">
+      <div id="results-placeholder" class="results-placeholder">
+        <div class="placeholder-icon">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <circle cx="12" cy="12" r="6" />
+            <circle cx="12" cy="12" r="2" />
+          </svg>
+        </div>
+        <div class="placeholder-text">Configure the applicant profile or select a <strong>Quick Preset</strong>, then execute <strong>Run Prediction</strong></div>
+      </div>
+      <div id="results-content" class="results-content hidden">
+
+        <!-- ── Credential Audit Checklist ── -->
+        <div class="glass-box-section" id="credential-audit-section">
+          <div class="section-title-bar">
+            <span class="section-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </span>
+            <span>Credential-by-Credential Audit Checklist</span>
+            <span id="audit-summary-badge" class="audit-summary-badge"></span>
+          </div>
+          <div class="audit-table-wrap" id="credential-audit-table"></div>
+        </div>
+
+        <!-- ── Side-by-side model cards ── -->
+        <div class="model-cards">
+
+          <div class="model-card" id="card-full">
+            <div class="card-header">
+              <span class="card-label">Full Model</span>
+              <span class="card-desc">All features · Monotonic HGB · Glass-Box</span>
+            </div>
+
+            <!-- Decision tier badge -->
+            <div id="full-decision" class="decision-badge">—</div>
+
+            <!-- Probability bar -->
+            <div class="prob-row">
+              <div class="prob-label">Calibrated Approval Probability</div>
+              <div class="prob-bar-wrap">
+                <div id="full-prob-bar" class="prob-bar"></div>
+              </div>
+              <div id="full-prob-val" class="prob-val">—</div>
+            </div>
+            <div class="conf-row">
+              <span class="conf-label">Confidence Score</span>
+              <span id="full-conf" class="conf-val">—</span>
+            </div>
+
+            <!-- Plain English Explanation Box -->
+            <div class="explanation-box" id="full-explanation-box">
+              <div class="explanation-header">
+                <span class="explanation-icon" id="full-explanation-icon"></span>
+                <span class="explanation-title" id="full-explanation-title">Decision Explanation (Plain English)</span>
+              </div>
+              <ul class="explanation-list" id="full-explanation-list"></ul>
+            </div>
+
+            <!-- Score Breakdown (Glass-Box Ledger) -->
+            <div class="score-breakdown-wrap" id="full-score-breakdown">
+              <div class="shap-title">Exact Score Breakdown (Glass-Box Ledger)</div>
+              <div id="full-breakdown-table" class="breakdown-table"></div>
+            </div>
+
+            <!-- SHAP Chart -->
+            <div class="shap-section">
+              <div class="shap-title">Top 5 SHAP Drivers (Local Feature Impact)</div>
+              <div class="shap-chart-wrap">
+                <canvas id="chart-shap-full"></canvas>
+              </div>
+              <div class="shap-legend">
+                <span class="legend-item"><span class="legend-dot dot-green"></span> Supports Approval</span>
+                <span class="legend-item"><span class="legend-dot dot-red"></span> Increases Rejection Risk</span>
+              </div>
+            </div>
+
+            <!-- Counterfactual Advice (shown when rejected/manual review) -->
+            <div class="counterfactual-box hidden" id="full-counterfactual">
+              <div class="cf-header">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <span class="cf-title">How to Qualify — Counterfactual Steps</span>
+              </div>
+              <ol class="cf-list" id="full-cf-list"></ol>
+            </div>
+          </div>
+
+          <div class="model-divider">
+            <div class="delta-pill" id="delta-pill">Δ —</div>
+          </div>
+
+          <div class="model-card" id="card-minimised">
+            <div class="card-header">
+              <span class="card-label card-label-min">GDPR Minimised</span>
+              <span class="card-desc">Demographics dropped · Glass-Box</span>
+            </div>
+
+            <div id="min-decision" class="decision-badge">—</div>
+            <div class="prob-row">
+              <div class="prob-label">Calibrated Approval Probability</div>
+              <div class="prob-bar-wrap">
+                <div id="min-prob-bar" class="prob-bar"></div>
+              </div>
+              <div id="min-prob-val" class="prob-val">—</div>
+            </div>
+            <div class="conf-row">
+              <span class="conf-label">Confidence Score</span>
+              <span id="min-conf" class="conf-val">—</span>
+            </div>
+
+            <div class="explanation-box" id="min-explanation-box">
+              <div class="explanation-header">
+                <span class="explanation-icon" id="min-explanation-icon"></span>
+                <span class="explanation-title" id="min-explanation-title">Decision Explanation (Plain English)</span>
+              </div>
+              <ul class="explanation-list" id="min-explanation-list"></ul>
+            </div>
+
+            <div class="score-breakdown-wrap" id="min-score-breakdown">
+              <div class="shap-title">Exact Score Breakdown (Glass-Box Ledger)</div>
+              <div id="min-breakdown-table" class="breakdown-table"></div>
+            </div>
+
+            <div class="shap-section">
+              <div class="shap-title">Top 5 SHAP Drivers (Local Feature Impact)</div>
+              <div class="shap-chart-wrap">
+                <canvas id="chart-shap-min"></canvas>
+              </div>
+              <div class="shap-legend">
+                <span class="legend-item"><span class="legend-dot dot-green"></span> Supports Approval</span>
+                <span class="legend-item"><span class="legend-dot dot-red"></span> Increases Rejection Risk</span>
+              </div>
+            </div>
+
+            <div class="counterfactual-box hidden" id="min-counterfactual">
+              <div class="cf-header">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <span class="cf-title">How to Qualify — Counterfactual Steps</span>
+              </div>
+              <ol class="cf-list" id="min-cf-list"></ol>
+            </div>
+          </div>
+        </div><!-- /model-cards -->
+
+        <!-- Adverse Action Notice (full width, shown when rejected) -->
+        <div class="adverse-action-banner hidden" id="adverse-action-banner">
+          <div class="aa-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+              <line x1="12" y1="9" x2="12" y2="13" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+            <span class="aa-title">Adverse Action Notice (GDPR Art. 22 — Right to Explanation)</span>
+          </div>
+          <ul class="aa-list" id="adverse-action-list"></ul>
+        </div>
+
+      </div><!-- /results-content -->
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB 2 — GDPR DATA MINIMISATION
+════════════════════════════════════════════════════ -->
+<div id="tab-minimisation" class="tab-content">
+  <div class="page-content">
+    <div class="section-grid two-col">
+      <div class="card">
+        <div class="card-title">
+          <svg class="title-ico ico-danger" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+          </svg>
+          Dropped Demographic Attributes
+        </div>
+        <div class="card-sub">GDPR Article 5(1)(c) — Data Minimisation</div>
+        <div id="dropped-table"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <svg class="title-ico ico-success" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+          Retained Socioeconomic Proxies
+        </div>
+        <div class="card-sub">Legitimate financial underwriting features</div>
+        <div id="retained-table"></div>
+      </div>
+    </div>
+    <div class="card mt-4">
+      <div class="card-title">
+        <svg class="title-ico ico-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+        Performance: Full vs GDPR Minimised
+      </div>
+      <div class="card-sub">5-Fold Stratified CV (identical fold assignments, zero-leakage train-only selection)</div>
+      <div class="perf-grid">
+        <div class="perf-chart-wrap"><canvas id="chart-perf" height="200"></canvas></div>
+        <div id="perf-summary" class="perf-summary"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB 3 — FAIRNESS & EQUAL OPPORTUNITY
+════════════════════════════════════════════════════ -->
+<div id="tab-fairness" class="tab-content">
+  <div class="page-content">
+    <div class="fairness-headline" id="fairness-headline"></div>
+    <div class="section-grid two-col">
+      <div class="card">
+        <div class="card-title">Full Model — Fairness Audit</div>
+        <div class="card-sub">Positive class = 0 (No Default / Approved)</div>
+        <div id="fairness-full-table"></div>
+        <div id="cm-full" class="cm-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">GDPR Minimised — Fairness Audit</div>
+        <div class="card-sub">Same test set, same threshold</div>
+        <div id="fairness-min-table"></div>
+        <div id="cm-min" class="cm-grid"></div>
+      </div>
+    </div>
+    <div class="card mt-4">
+      <div class="card-title">
+        <svg class="title-ico ico-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10" />
+          <polyline points="1 20 1 14 7 14" />
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+        </svg>
+        Individual Prediction Stability
+      </div>
+      <div class="card-sub">10 fixed test applicants × 5 bootstrap resamples (80% training data each)</div>
+      <div id="stability-table"></div>
+    </div>
+    <div class="card mt-4">
+      <div class="card-title">
+        <svg class="title-ico ico-accent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="2" y1="12" x2="22" y2="12" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+        Global SHAP Feature Importance
+      </div>
+      <div class="card-sub">Full model · TreeExplainer · mean |SHAP| over test set</div>
+      <div class="shap-img-wrap">
+        <img id="shap-img" src="" alt="SHAP summary plot" class="shap-img" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
