@@ -2,7 +2,14 @@
   "functions": {
     "main.py": {
       "maxDuration": 60,
-      "excludeFiles": "{data/**,ml/pipeline_*.py}"
+      "includeFiles": [
+        "ml/outputs/**",
+        "frontend/**"
+      ],
+      "excludeFiles": [
+        "data/**",
+        "ml/pipeline_*.py"
+      ]
     }
   }
 }

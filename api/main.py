@@ -54,47 +54,62 @@ load_dotenv(ROOT_DIR / ".env")
 
 
 # ── In-memory stores ───────────────────────────────────────────────────────
-models:     dict[str, dict] = {}
-explainers: dict[str, dict] = {}
-audits:     dict[str, dict] = {}
-_loaded:    bool = False
+models:      dict[str, dict] = {}
+MODELS       = models
+explainers:  dict[str, dict] = {}
+audits:      dict[str, dict] = {}
+LOAD_ERRORS: dict[str, str]  = {}
+
+
+def ensure_dataset_loaded(dataset: str) -> bool:
+    """On-demand loader for a single dataset (safe when Vercel skips ASGI lifespan)."""
+    if dataset not in DATASETS:
+        return False
+    if models.get(dataset) and explainers.get(dataset) and audits.get(dataset):
+        return True
+
+    d = MODEL_DIR / dataset
+    if not d.exists():
+        msg = f"Output dir not found for '{dataset}': {d}"
+        LOAD_ERRORS[dataset] = msg
+        print(f"[WARN] {msg}")
+        return False
+
+    print(f"[INFO] Loading models for {dataset} ...")
+    try:
+        full_bundle = joblib.load(d / "model_full.joblib")
+        min_bundle  = joblib.load(d / "model_minimised.joblib")
+
+        raw_tree_full = full_bundle.get("model")
+        raw_tree_min  = min_bundle.get("model")
+
+        expl_full = shap.TreeExplainer(raw_tree_full)
+        expl_min  = shap.TreeExplainer(raw_tree_min)
+
+        with open(d / "audit_summary.json", encoding="utf-8") as f:
+            audit_data = json.load(f)
+
+        models[dataset]     = {"full": full_bundle, "minimised": min_bundle}
+        explainers[dataset] = {"full": expl_full, "minimised": expl_min}
+        audits[dataset]     = audit_data
+        LOAD_ERRORS.pop(dataset, None)
+
+        cal_status = "present" if "model_calibrated" in full_bundle else "raw only"
+        model_type = full_bundle.get("model_type", "unknown")
+        print(f"[INFO] {dataset} ready. Model={model_type}, Full features={len(full_bundle['feat_names_selected'])}, "
+              f"Min features={len(min_bundle['feat_names_selected'])}, Calibration: {cal_status}")
+        return True
+    except Exception as exc:
+        err_msg = f"{type(exc).__name__}: {exc}"
+        LOAD_ERRORS[dataset] = err_msg
+        print(f"[ERROR] Failed to load {dataset}: {err_msg}")
+        return False
 
 
 def _ensure_loaded() -> None:
-    """Lazy-load trained models, SHAP explainers, and audit JSONs once in memory."""
-    global _loaded
-    if _loaded:
-        return
-    for ds in DATASETS:
-        d = MODEL_DIR / ds
-        if not d.exists():
-            print(f"[WARN] Output dir not found for {ds}: {d}")
-            continue
-
-        print(f"[INFO] Loading models for {ds} ...")
-        try:
-            full_bundle = joblib.load(d / "model_full.joblib")
-            min_bundle  = joblib.load(d / "model_minimised.joblib")
-            models[ds]  = {"full": full_bundle, "minimised": min_bundle}
-
-            raw_tree_full = full_bundle.get("model")
-            raw_tree_min  = min_bundle.get("model")
-
-            explainers[ds] = {
-                "full":      shap.TreeExplainer(raw_tree_full),
-                "minimised": shap.TreeExplainer(raw_tree_min),
-            }
-
-            with open(d / "audit_summary.json", encoding="utf-8") as f:
-                audits[ds] = json.load(f)
-
-            cal_status = "present" if "model_calibrated" in full_bundle else "raw only"
-            model_type = full_bundle.get("model_type", "unknown")
-            print(f"[INFO] {ds} ready. Model={model_type}, Full features={len(full_bundle['feat_names_selected'])}, "
-                  f"Min features={len(min_bundle['feat_names_selected'])}, Calibration: {cal_status}")
-        except Exception as exc:
-            print(f"[ERROR] Failed to load {ds}: {exc}")
-    _loaded = True
+    """Ensure all datasets are loaded in memory."""
+    for ds in sorted(DATASETS):
+        ensure_dataset_loaded(ds)
 
 
 @asynccontextmanager
@@ -206,11 +221,13 @@ DEFAULTS = {"homecredit": HC_DEFAULTS, "creditcard": CC_DEFAULTS, "creditrisk": 
 # ── Helpers ────────────────────────────────────────────────────────────────
 
 def _validate_dataset(dataset: str) -> None:
-    _ensure_loaded()
     if dataset not in DATASETS:
         raise HTTPException(400, f"Unknown dataset '{dataset}'. Use: {sorted(DATASETS)}")
-    if dataset not in models:
-        raise HTTPException(503, f"Models for '{dataset}' not loaded. Check server logs.")
+    if not MODELS.get(dataset):
+        ensure_dataset_loaded(dataset)
+    if not MODELS.get(dataset):
+        detail = LOAD_ERRORS.get(dataset, "Check server logs.")
+        raise HTTPException(503, f"Models for '{dataset}' not loaded. {detail}")
 
 
 def _build_encoded(bundle: dict, raw_input: dict, defaults: dict, dataset: str) -> tuple[np.ndarray, dict]:
@@ -880,8 +897,9 @@ async def root_redirect() -> RedirectResponse:
 async def health() -> dict:
     _ensure_loaded()
     return {
-        "status": "ok",
+        "status": "ok" if not LOAD_ERRORS else "degraded",
         "loaded_datasets": sorted(models.keys()),
+        "load_errors": dict(LOAD_ERRORS),
         "version": "2.0.0",
         "ui_url": "/app/index.html",
     }
@@ -889,6 +907,10 @@ async def health() -> dict:
 
 @app.get("/{dataset}/audit", summary="Return full audit_summary.json")
 async def get_audit(dataset: str) -> JSONResponse:
+    if dataset not in DATASETS:
+        raise HTTPException(400, f"Unknown dataset '{dataset}'. Use: {sorted(DATASETS)}")
+    if not MODELS.get(dataset):
+        ensure_dataset_loaded(dataset)
     _validate_dataset(dataset)
     if dataset not in audits:
         raise HTTPException(404, f"Audit data for '{dataset}' not found.")
@@ -897,6 +919,10 @@ async def get_audit(dataset: str) -> JSONResponse:
 
 @app.post("/{dataset}/predict", summary="Live prediction (Full + Minimised) + credential audit")
 async def predict(dataset: str, payload: dict = Body(...)) -> dict:
+    if dataset not in DATASETS:
+        raise HTTPException(400, f"Unknown dataset '{dataset}'. Use: {sorted(DATASETS)}")
+    if not MODELS.get(dataset):
+        ensure_dataset_loaded(dataset)
     _validate_dataset(dataset)
     defaults    = DEFAULTS.get(dataset, {})
     ds_models   = models[dataset]
