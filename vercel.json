@@ -1,15 +1,8 @@
 {
   "functions": {
     "main.py": {
-      "maxDuration": 60,
-      "includeFiles": [
-        "ml/outputs/**",
-        "frontend/**"
-      ],
-      "excludeFiles": [
-        "data/**",
-        "ml/pipeline_*.py"
-      ]
+      "includeFiles": "{ml/outputs/**,frontend/**}",
+      "excludeFiles": "{data/**,.agent/**,.agents/**,.claude/**,.codex/**,.gemini/**,.impeccable/**}"
     }
   }
 }
