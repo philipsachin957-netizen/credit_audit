@@ -443,7 +443,7 @@ function playGdprMembrane() {
   if (_membraneAnimId) cancelAnimationFrame(_membraneAnimId);
 
   const cssW = canvas.offsetWidth || canvas.parentElement?.offsetWidth || 720;
-  const cssH = 112;
+  const cssH = canvas.clientHeight || 112;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width  = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
@@ -504,9 +504,10 @@ function playGdprMembrane() {
     chips.forEach((chip, idx) => {
       const localP = Math.max(0, Math.min(1, (progress - chip.delay) / (1 - chip.delay)));
       const laneCount = 4;
-      const baseY = 26 + (idx % laneCount) * 19;
-      const startX = Math.max(68, W * 0.12);
-      const endX = chip.type === "drop" ? membraneX - 12 : Math.min(W - 86, W * 0.84 - (idx % 3) * 44);
+      const laneSpan = Math.max(13, (H - 40) / laneCount);
+      const baseY = 25 + (idx % laneCount) * laneSpan;
+      const startX = Math.max(54, W * 0.12);
+      const endX = chip.type === "drop" ? membraneX - 12 : Math.max(membraneX + 36, Math.min(W - 58, W * 0.84 - (idx % 3) * Math.min(44, W * 0.08)));
       const travelX = startX + (endX - startX) * (1 - Math.pow(1 - localP, 2));
 
       let x = travelX;

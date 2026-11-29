@@ -84,7 +84,7 @@
       <span id="api-status" class="api-badge api-loading">Connecting…</span>
     </div>
     <!-- Sentinel Eyes + Theme Toggle -->
-    <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;">
+    <div class="header-tools">
       <div id="sentinel-eyes" aria-hidden="true">
         <div class="eye-socket"><div class="eye-iris" id="iris-left"></div></div>
         <div class="eye-socket"><div class="eye-iris" id="iris-right"></div></div>
@@ -421,7 +421,7 @@
           Dropped Demographic Attributes
         </div>
         <div class="card-sub">GDPR Article 5(1)(c) — Data Minimisation</div>
-        <div id="dropped-table"></div>
+        <div id="dropped-table" class="audit-table-wrap"></div>
       </div>
       <div class="card">
         <div class="card-title">
@@ -432,7 +432,7 @@
           Retained Socioeconomic Proxies
         </div>
         <div class="card-sub">Legitimate financial underwriting features</div>
-        <div id="retained-table"></div>
+        <div id="retained-table" class="audit-table-wrap"></div>
       </div>
     </div>
     <div class="card mt-4">
@@ -484,13 +484,13 @@
       <div class="card">
         <div class="card-title">Full Model — Fairness Audit</div>
         <div class="card-sub">Positive class = 0 (No Default / Approved)</div>
-        <div id="fairness-full-table"></div>
+        <div id="fairness-full-table" class="audit-table-wrap"></div>
         <div id="cm-full" class="cm-grid"></div>
       </div>
       <div class="card">
         <div class="card-title">GDPR Minimised — Fairness Audit</div>
         <div class="card-sub">Same test set, same threshold</div>
-        <div id="fairness-min-table"></div>
+        <div id="fairness-min-table" class="audit-table-wrap"></div>
         <div id="cm-min" class="cm-grid"></div>
       </div>
     </div>
@@ -504,7 +504,7 @@
         Individual Prediction Stability
       </div>
       <div class="card-sub">10 fixed test applicants × 5 bootstrap resamples (80% training data each)</div>
-      <div id="stability-table"></div>
+      <div id="stability-table" class="audit-table-wrap"></div>
     </div>
     <div class="card mt-4">
       <div class="card-title">
