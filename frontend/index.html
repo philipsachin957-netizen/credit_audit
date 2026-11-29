@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,10 +7,51 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("gbp-theme");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
+
+<!-- ───────────────────── 3D GLASS-BOX PRISM INTRO SPLASH ───────────────────── -->
+<div id="glassbox-intro" role="dialog" aria-label="Glass-Box Prism startup sequence" aria-modal="true">
+  <div class="intro-spotlight" aria-hidden="true"></div>
+  <div class="intro-content">
+    <div class="intro-stage" aria-hidden="true">
+      <div class="prism-cube" id="prism-cube">
+        <div class="cube-face face-front"><span>GDPR 5(1)(c)</span></div>
+        <div class="cube-face face-back"><span>MONOTONIC HGB</span></div>
+        <div class="cube-face face-right"><span>SHAP</span></div>
+        <div class="cube-face face-left"><span>EOD &lt;= 0.05</span></div>
+        <div class="cube-face face-top"><span>PR-01..06</span></div>
+        <div class="cube-face face-bottom"><span>GLASS-BOX</span></div>
+        <div class="prism-core" id="prism-core">
+          <div class="core-face core-front"></div>
+          <div class="core-face core-back"></div>
+          <div class="core-face core-right"></div>
+          <div class="core-face core-left"></div>
+          <div class="core-face core-top"></div>
+          <div class="core-face core-bottom"></div>
+        </div>
+      </div>
+    </div>
+    <div class="intro-meta">
+      <div class="intro-brand">CreditAudit // GLASS-BOX ENGINE</div>
+      <div class="intro-progress-track" aria-hidden="true">
+        <div class="intro-progress-fill" id="intro-progress-fill"></div>
+      </div>
+      <div class="intro-status" id="intro-status-text">CALIBRATING TRANSPARENCY LAYER...</div>
+      <div class="intro-skip">Click anywhere or press Esc to skip</div>
+    </div>
+  </div>
+</div>
 
 <!-- ───────────────────── HEADER ───────────────────── -->
 <header class="site-header">
@@ -42,6 +83,17 @@
       </div>
       <span id="api-status" class="api-badge api-loading">Connecting…</span>
     </div>
+    <!-- Sentinel Eyes + Theme Toggle -->
+    <div style="display:flex;align-items:center;gap:12px;flex-shrink:0;">
+      <div id="sentinel-eyes" aria-hidden="true">
+        <div class="eye-socket"><div class="eye-iris" id="iris-left"></div></div>
+        <div class="eye-socket"><div class="eye-iris" id="iris-right"></div></div>
+      </div>
+      <button class="btn-theme" id="btn-theme" onclick="toggleTheme()" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <svg class="ico-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="ico-sun"  width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -71,7 +123,12 @@
       <span>Fairness &amp; Equal Opportunity</span>
     </button>
   </div>
+  <!-- Scroll Progress Line (flush under taskbar) -->
+  <div id="scroll-progress" aria-hidden="true"></div>
 </nav>
+
+<!-- Glitch Overlay -->
+<div id="glitch-overlay" aria-hidden="true"></div>
 
 <!-- ═══════════════════════════════════════════════════
      TAB 1 — LIVE CREDIT SIMULATOR
@@ -178,14 +235,28 @@
             <!-- Decision tier badge -->
             <div id="full-decision" class="decision-badge">—</div>
 
-            <!-- Probability bar -->
+            <!-- Semicircular Probability Gauge -->
             <div class="prob-row">
               <div class="prob-label">Calibrated Approval Probability</div>
-              <div class="prob-bar-wrap">
-                <div id="full-prob-bar" class="prob-bar"></div>
+              <div class="gauge-wrap">
+                <div class="gauge-container" id="gauge-container-full">
+                  <svg class="gauge-svg" id="gauge-full" width="184" height="108" viewBox="0 0 184 108" aria-hidden="true">
+                    <path class="gauge-track" d="M 20 90 A 72 72 0 0 1 164 90" />
+                    <path class="gauge-fill" id="gauge-fill-full" d="M 20 90 A 72 72 0 0 1 164 90" />
+                    <line class="gauge-tier-mark" x1="125.8" y1="36.8" x2="135.4" y2="21.6" />
+                    <text class="gauge-tier-text" x="140" y="16" text-anchor="middle">68%</text>
+                    <line class="gauge-tier-mark" x1="145.2" y1="56.2" x2="160.4" y2="46.6" />
+                    <text class="gauge-tier-text" x="171" y="45" text-anchor="start">82%</text>
+                  </svg>
+                  <div class="gauge-center">
+                    <div class="gauge-pct" id="full-prob-val">—</div>
+                    <div class="gauge-label">Approval</div>
+                  </div>
+                </div>
               </div>
-              <div id="full-prob-val" class="prob-val">—</div>
             </div>
+            <!-- Hidden bar (keep for legacy API compat; unused visually) -->
+            <div style="display:none"><div id="full-prob-bar"></div></div>
             <div class="conf-row">
               <span class="conf-label">Confidence Score</span>
               <span id="full-conf" class="conf-val">—</span>
@@ -206,12 +277,10 @@
               <div id="full-breakdown-table" class="breakdown-table"></div>
             </div>
 
-            <!-- SHAP Chart -->
+            <!-- SHAP Tug-of-War -->
             <div class="shap-section">
-              <div class="shap-title">Top 5 SHAP Drivers (Local Feature Impact)</div>
-              <div class="shap-chart-wrap">
-                <canvas id="chart-shap-full"></canvas>
-              </div>
+              <div class="shap-title">Top 5 SHAP Drivers (Approval Impact)</div>
+              <div id="shap-tug-full" class="tug-wrap"></div>
               <div class="shap-legend">
                 <span class="legend-item"><span class="legend-dot dot-green"></span> Supports Approval</span>
                 <span class="legend-item"><span class="legend-dot dot-red"></span> Increases Rejection Risk</span>
@@ -232,7 +301,12 @@
             </div>
           </div>
 
-          <div class="model-divider">
+          <div class="model-divider delta-bridge" id="delta-bridge" title="Probability & verdict delta between Full and GDPR-Minimised models">
+            <svg class="tension-bridge-svg" viewBox="0 0 64 28" aria-hidden="true">
+              <path class="tension-arc" d="M 4 20 Q 32 4 60 20" />
+              <circle class="tension-node" cx="4" cy="20" r="3" />
+              <circle class="tension-node" cx="60" cy="20" r="3" />
+            </svg>
             <div class="delta-pill" id="delta-pill">Δ —</div>
           </div>
 
@@ -243,13 +317,27 @@
             </div>
 
             <div id="min-decision" class="decision-badge">—</div>
+            <!-- Semicircular Probability Gauge -->
             <div class="prob-row">
               <div class="prob-label">Calibrated Approval Probability</div>
-              <div class="prob-bar-wrap">
-                <div id="min-prob-bar" class="prob-bar"></div>
+              <div class="gauge-wrap">
+                <div class="gauge-container" id="gauge-container-min">
+                  <svg class="gauge-svg" id="gauge-min" width="184" height="108" viewBox="0 0 184 108" aria-hidden="true">
+                    <path class="gauge-track" d="M 20 90 A 72 72 0 0 1 164 90" />
+                    <path class="gauge-fill" id="gauge-fill-min" d="M 20 90 A 72 72 0 0 1 164 90" />
+                    <line class="gauge-tier-mark" x1="125.8" y1="36.8" x2="135.4" y2="21.6" />
+                    <text class="gauge-tier-text" x="140" y="16" text-anchor="middle">68%</text>
+                    <line class="gauge-tier-mark" x1="145.2" y1="56.2" x2="160.4" y2="46.6" />
+                    <text class="gauge-tier-text" x="171" y="45" text-anchor="start">82%</text>
+                  </svg>
+                  <div class="gauge-center">
+                    <div class="gauge-pct" id="min-prob-val">—</div>
+                    <div class="gauge-label">Approval</div>
+                  </div>
+                </div>
               </div>
-              <div id="min-prob-val" class="prob-val">—</div>
             </div>
+            <div style="display:none"><div id="min-prob-bar"></div></div>
             <div class="conf-row">
               <span class="conf-label">Confidence Score</span>
               <span id="min-conf" class="conf-val">—</span>
@@ -268,11 +356,10 @@
               <div id="min-breakdown-table" class="breakdown-table"></div>
             </div>
 
+            <!-- SHAP Tug-of-War -->
             <div class="shap-section">
-              <div class="shap-title">Top 5 SHAP Drivers (Local Feature Impact)</div>
-              <div class="shap-chart-wrap">
-                <canvas id="chart-shap-min"></canvas>
-              </div>
+              <div class="shap-title">Top 5 SHAP Drivers (Approval Impact)</div>
+              <div id="shap-tug-min" class="tug-wrap"></div>
               <div class="shap-legend">
                 <span class="legend-item"><span class="legend-dot dot-green"></span> Supports Approval</span>
                 <span class="legend-item"><span class="legend-dot dot-red"></span> Increases Rejection Risk</span>
@@ -316,6 +403,14 @@
 ════════════════════════════════════════════════════ -->
 <div id="tab-minimisation" class="tab-content">
   <div class="page-content">
+    <!-- GDPR Membrane Animation -->
+    <div id="gdpr-membrane-strip">
+      <canvas id="gdpr-membrane-canvas" height="112"></canvas>
+      <div class="membrane-controls">
+        <span>GDPR Art. 5(1)(c) — Live Attribute Redaction Membrane</span>
+        <button type="button" class="btn-replay-membrane" onclick="replayGdprMembrane()">Replay Filter</button>
+      </div>
+    </div>
     <div class="section-grid two-col">
       <div class="card">
         <div class="card-title">
@@ -363,6 +458,27 @@
 ════════════════════════════════════════════════════ -->
 <div id="tab-fairness" class="tab-content">
   <div class="page-content">
+    <!-- Geometric Fairness Balance Beam -->
+    <div id="fairness-beam-wrap" aria-hidden="true">
+      <svg id="balance-beam-svg" width="320" height="106" viewBox="0 0 320 106">
+        <circle class="beam-halo" cx="160" cy="48" r="36" />
+        <polygon points="160,48 148,86 172,86" fill="none" stroke="var(--border-strong)" stroke-width="1.5" />
+        <line x1="120" y1="86" x2="200" y2="86" stroke="var(--border-strong)" stroke-width="2" stroke-linecap="round" />
+        <g id="beam-arm">
+          <line id="beam-bar" x1="56" y1="48" x2="264" y2="48" stroke="var(--text-secondary)" stroke-width="3" stroke-linecap="round" />
+          <line x1="56" y1="48" x2="46" y2="70" stroke="var(--border-strong)" stroke-width="1.2" />
+          <line x1="56" y1="48" x2="66" y2="70" stroke="var(--border-strong)" stroke-width="1.2" />
+          <line x1="264" y1="48" x2="254" y2="70" stroke="var(--border-strong)" stroke-width="1.2" />
+          <line x1="264" y1="48" x2="274" y2="70" stroke="var(--border-strong)" stroke-width="1.2" />
+          <path id="beam-left-weight"  d="M 40 70 L 72 70 Q 56 80 40 70 Z" fill="var(--accent-bright)" />
+          <path id="beam-right-weight" d="M 248 70 L 280 70 Q 264 80 248 70 Z" fill="var(--accent-bright)" />
+          <text id="beam-left-label"  x="56"  y="96" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--text-secondary)">Group A</text>
+          <text id="beam-right-label" x="264" y="96" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--text-secondary)">Group B</text>
+        </g>
+        <circle id="beam-pivot" cx="160" cy="48" r="5" fill="var(--accent-bright)" />
+      </svg>
+      <div class="beam-status-text" id="beam-status-text">Equal Opportunity Balance Monitor</div>
+    </div>
     <div class="fairness-headline" id="fairness-headline"></div>
     <div class="section-grid two-col">
       <div class="card">
@@ -407,6 +523,7 @@
   </div>
 </div>
 
+<div id="cm-tooltip" class="cm-tooltip"></div>
 <script src="app.js"></script>
 </body>
 </html>
